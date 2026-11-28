@@ -243,7 +243,12 @@ set search_path = ''
 as $$
 declare
   v_role public.app_role := 'cajero';
-  v_meta_role text := new.raw_app_meta_data ->> 'role';
+  v_meta_role text := coalesce(
+    new.raw_user_meta_data ->> 'app_role',
+    new.raw_app_meta_data ->> 'app_role',
+    new.raw_user_meta_data ->> 'role',
+    new.raw_app_meta_data ->> 'role'
+  );
 begin
   if v_meta_role in ('admin', 'cajero', 'mesero') then
     v_role := v_meta_role::public.app_role;

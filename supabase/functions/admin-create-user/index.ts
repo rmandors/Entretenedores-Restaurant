@@ -107,13 +107,25 @@ export default {
       email,
       password,
       email_confirm: true,
-      app_metadata: { role },
-      user_metadata: { full_name: fullName },
+      app_metadata: { app_role: role },
+      user_metadata: { full_name: fullName, app_role: role },
     });
 
     if (error || !data.user) {
       return Response.json(
         { error: translateAuthError(error?.message ?? "No se pudo crear el usuario") },
+        { status: 400 },
+      );
+    }
+
+    const { error: profileError } = await ctx.supabaseAdmin
+      .from("profiles")
+      .update({ role, full_name: fullName })
+      .eq("id", data.user.id);
+
+    if (profileError) {
+      return Response.json(
+        { error: "La cuenta se creó, pero el rol no quedó aplicado. Cámbialo en Usuarios." },
         { status: 400 },
       );
     }
