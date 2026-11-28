@@ -157,8 +157,7 @@ export function AppShell() {
             )}
             <Button
               variant="outline"
-              className="size-12"
-              size="icon"
+              size="icon-sm"
               onClick={() => void signOut()}
               aria-label="Cerrar sesión"
             >
