@@ -12,6 +12,13 @@ import { supabase } from '@/lib/supabase.ts'
 import type { Order } from '@/lib/types.ts'
 import { cn } from '@/lib/utils.ts'
 
+function stoppedAt(order: Order, now: number) {
+  if (order.status === 'completado' && order.completed_at) return new Date(order.completed_at).getTime()
+  if (order.status === 'anulado' && order.voided_at) return new Date(order.voided_at).getTime()
+  if (order.status !== 'pendiente' && order.updated_at) return new Date(order.updated_at).getTime()
+  return now
+}
+
 function mapOrder(row: Order): Order {
   return {
     ...row,
@@ -128,7 +135,7 @@ export function KitchenPage() {
                     <p className="text-muted-foreground">#{order.order_number} · {waiter?.full_name ?? 'Mesero'}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-semibold">{formatElapsed(order.created_at, now || Date.now())}</p>
+                    <p className="text-xl font-semibold">{formatElapsed(order.created_at, stoppedAt(order, now || Date.now()))}</p>
                     <p className="text-sm text-muted-foreground">Inicio {formatTime(order.created_at)}</p>
                   </div>
                 </div>
@@ -155,8 +162,10 @@ export function KitchenPage() {
                   <div className="mt-3">
                     <p className="text-muted-foreground">
                       {order.status === 'completado' && order.completed_at
-                        ? `Listo a las ${formatDateTime(order.completed_at)} · ${formatElapsed(order.created_at, new Date(order.completed_at).getTime())}`
-                        : 'Anulado'}
+                        ? `Listo a las ${formatDateTime(order.completed_at)}`
+                        : order.voided_at
+                          ? `Anulado a las ${formatDateTime(order.voided_at)}`
+                          : 'Anulado'}
                     </p>
                     {profile?.role === 'admin' && order.status !== 'anulado' ? (
                       <Button variant="outline" className="mt-2 h-12" onClick={() => setVoiding(order)}>Anular</Button>

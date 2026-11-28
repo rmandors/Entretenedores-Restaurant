@@ -93,6 +93,7 @@ export type Order = {
   table_id: string | null
   created_by: string
   created_at: string
+  updated_at?: string
   status: OrderStatus
   notes: string | null
   completed_at: string | null
