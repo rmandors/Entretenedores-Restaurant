@@ -69,7 +69,7 @@ create table public.dining_tables (
   id uuid primary key default gen_random_uuid(),
   number integer not null unique,
   active boolean not null default true,
-  constraint dining_tables_number_range check (number between 1 and 25)
+  constraint dining_tables_number_range check (number between 1 and 20)
 );
 
 create table public.proteins (

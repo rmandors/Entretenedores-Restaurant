@@ -37,7 +37,7 @@ export async function fetchProteins(activeOnly = true) {
 }
 
 export async function fetchTables() {
-  const { data, error } = await supabase.from('dining_tables').select('*').eq('active', true).order('number')
+  const { data, error } = await supabase.from('dining_tables').select('*').eq('active', true).lte('number', 20).order('number')
   if (error) throw new Error(error.message)
   return (data ?? []) as DiningTable[]
 }

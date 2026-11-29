@@ -1,4 +1,4 @@
-import type { AppRole, DiscountKind, MovementReason, OrderStatus, PaymentMethod, PriceTariff, SaleStatus } from '@/lib/types.ts'
+import type { AppRole, DiscountKind, MovementReason, OrderStatus, PaymentMethod, PriceTariff, ReservationStatus, SaleStatus } from '@/lib/types.ts'
 
 export const paymentLabels: Record<PaymentMethod, string> = {
   efectivo: 'Efectivo',
@@ -15,6 +15,12 @@ export const roleLabels: Record<AppRole, string> = {
 export const saleStatusLabels: Record<SaleStatus, string> = {
   completada: 'Completada',
   anulada: 'Anulada',
+}
+
+export const reservationStatusLabels: Record<ReservationStatus, string> = {
+  pendiente: 'Pendiente',
+  enviada: 'Enviada',
+  cancelada: 'Cancelada',
 }
 
 export const orderStatusLabels: Record<OrderStatus, string> = {

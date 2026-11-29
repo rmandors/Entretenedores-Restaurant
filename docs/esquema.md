@@ -21,10 +21,12 @@ Zona horaria de negocio: `America/Guayaquil`. Dinero: `numeric(10,2)`.
 | `products` | Tres filas semilla. `requires_protein` true en completo y fuerte. |
 | `price_rules` | Único `(product_id, tariff)`. |
 | `settings` | Una fila (`id = 1`): recargo para llevar, umbrales cocina, stock bajo. |
-| `dining_tables` | Números 1–25. |
+| `dining_tables` | Números 1–20. |
 | `proteins` | Catálogo. Desactivar, no borrar. |
 | `daily_inventory` | Único `(business_date, protein_id)`. `initial_qty`, `remaining_qty`. |
 | `inventory_movements` | Quién, cuándo, `change` entero, `order_id` opcional. |
+| `reservations` | Pedido anticipado a nombre de alguien. `pendiente` / `enviada` / `cancelada`. |
+| `reservation_items` | Snapshot de producto/proteína. Stock se descuenta al enviar. |
 | `orders` | `table_id` nullable. `created_by`. Anulación lógica. |
 | `order_items` | `is_takeaway`, `protein_id` (null en sopa), snapshots de nombre. |
 | `sales` | Descuento, método, `cash_received` si efectivo. Anulación lógica. |
@@ -38,6 +40,7 @@ Zona horaria de negocio: `America/Guayaquil`. Dinero: `numeric(10,2)`.
 | products, price_rules, settings, tables, proteins | leer | leer | leer/escribir |
 | daily_inventory | — | leer | leer + RPC |
 | inventory_movements | — | — | leer |
+| reservations / reservation_items | — | leer | leer + RPC |
 | orders / order_items | — | leer | leer + anular vía RPC |
 | sales / sale_items | propias | — | todas |
 
@@ -48,6 +51,9 @@ Inserts/updates de ventas, pedidos e inventario solo por RPC.
 - `business_date()` → fecha en Guayaquil.
 - `current_tariff()` → `semana` o `fin_de_semana`.
 - `ensure_daily_inventory(date)` → crea filas del día copiando `remaining_qty` del último día con datos.
+- `create_reservation(guest_name, items jsonb)` → guarda el pedido sin descontar stock.
+- `send_reservation(id, table_id)` → `confirm_order` y marca la reserva como enviada.
+- `cancel_reservation(id)` → solo si sigue pendiente.
 - `confirm_order(table_id, items jsonb)` → `FOR UPDATE` del stock; rechaza si no alcanza.
 - `void_order(id, reason)` → admin; devuelve stock.
 - `complete_order(id)` → mesero/admin; pendiente → completado.

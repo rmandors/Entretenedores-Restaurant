@@ -2,6 +2,7 @@ export type AppRole = 'cajero' | 'mesero' | 'admin'
 export type PaymentMethod = 'efectivo' | 'transferencia' | 'tarjeta'
 export type SaleStatus = 'completada' | 'anulada'
 export type OrderStatus = 'pendiente' | 'completado' | 'anulado'
+export type ReservationStatus = 'pendiente' | 'enviada' | 'cancelada'
 export type PriceTariff = 'semana' | 'fin_de_semana'
 export type MovementReason = 'inicial' | 'pedido' | 'ajuste' | 'devolucion'
 export type DiscountKind = 'monto' | 'porcentaje'
@@ -103,6 +104,32 @@ export type Order = {
   dining_tables?: { number: number } | { number: number }[] | null
   profiles?: { full_name: string } | { full_name: string }[] | null
   order_items?: OrderItem[]
+}
+
+export type ReservationItem = {
+  id: string
+  reservation_id: string
+  product_id: string | null
+  protein_id: string | null
+  product_name: string
+  protein_name: string | null
+  quantity: number
+  is_takeaway: boolean
+  notes: string | null
+}
+
+export type Reservation = {
+  id: string
+  guest_name: string
+  status: ReservationStatus
+  table_id: string | null
+  order_id: string | null
+  created_by: string
+  created_at: string
+  sent_at: string | null
+  cancelled_at: string | null
+  dining_tables?: { number: number } | { number: number }[] | null
+  reservation_items?: ReservationItem[]
 }
 
 export type SaleItem = {

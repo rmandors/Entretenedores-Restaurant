@@ -18,7 +18,7 @@ insert into public.price_rules (product_id, tariff, unit_price) values
 on conflict (product_id, tariff) do nothing;
 
 insert into public.dining_tables (number)
-select g from generate_series(1, 25) as g
+select g from generate_series(1, 20) as g
 on conflict (number) do nothing;
 
 insert into public.proteins (id, name, sort_order) values

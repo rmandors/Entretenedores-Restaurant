@@ -50,7 +50,7 @@ supabase/tests      pruebas SQL de stock
 | Rol | Acceso |
 |---|---|
 | Cajero | Solo Facturación |
-| Mesero | Pedidos y Cocina |
+| Mesero | Reservas, Pedidos y Cocina |
 | Administrador | Todo |
 
 RBAC en rutas/menú y en RLS. El dueño protegido (`VITE_OWNER_EMAIL`) no se borra y puede cambiar de vista.

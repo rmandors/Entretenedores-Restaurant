@@ -12,8 +12,9 @@ Tres productos (`completo`, `fuerte`, `sopa`). Completo y fuerte descuentan prot
 
 ## Lógica de negocio
 
-- **Roles.** Cajero: solo facturación. Mesero: pedidos y cocina. Admin: todo. Una cuenta de dueño puede cambiar de vista sin cambiar de usuario.
+- **Roles.** Cajero: solo facturación. Mesero: reservas, pedidos y cocina. Admin: todo. Una cuenta de dueño puede cambiar de vista sin cambiar de usuario.
 - **Inventario.** Stock diario por proteína. Si el admin no carga el día, arrastra el saldo del último día con datos. Sin saldo, el mesero no confirma el pedido.
+- **Reservas.** Pedido a nombre de alguien, sin mesa. Al llegar, el mesero asigna mesa y lo manda a cocina; ahí se descuenta stock.
 - **Pedidos.** Mesa obligatoria salvo que todas las líneas sean para llevar. Confirmar descuenta stock en una transacción. Anular (admin) lo devuelve, aunque cocina ya lo haya marcado completado.
 - **Caja.** Precio y recargo se recalculan en el servidor. Descuento en monto o porcentaje. Efectivo, transferencia o tarjeta; en efectivo se registra lo recibido para el vuelto.
 - **Anulaciones.** Ventas y pedidos no se borran: quedan anulados con motivo, usuario y fecha.
@@ -32,7 +33,7 @@ supabase/tests      pruebas SQL de stock
 docs/esquema.md     tablas, RLS y RPC
 ```
 
-Pantallas: Facturación, Pedidos, Cocina, Ventas, Indicadores, Inventario, Configuración, Usuarios.
+Pantallas: Facturación, Reservas, Pedidos, Cocina, Ventas, Indicadores, Inventario, Configuración, Usuarios.
 
 ## Stack
 

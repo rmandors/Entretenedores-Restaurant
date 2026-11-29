@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import {
+  CalendarClock,
   ChartColumn,
   ChefHat,
   ClipboardList,
@@ -33,6 +34,7 @@ import { cn } from '@/lib/utils.ts'
 
 const links: { to: string; label: string; icon: LucideIcon; roles: AppRole[] }[] = [
   { to: '/facturacion', label: 'Facturación', icon: UtensilsCrossed, roles: ['cajero', 'admin'] },
+  { to: '/reservas', label: 'Reservas', icon: CalendarClock, roles: ['mesero', 'admin'] },
   { to: '/pedidos', label: 'Pedidos', icon: ClipboardList, roles: ['mesero', 'admin'] },
   { to: '/cocina', label: 'Cocina', icon: ChefHat, roles: ['mesero', 'admin'] },
   { to: '/ventas', label: 'Ventas', icon: ReceiptText, roles: ['admin'] },

@@ -6,6 +6,7 @@ import { KitchenPage } from '@/features/kitchen/KitchenPage.tsx'
 import { InventoryPage } from '@/features/inventory/InventoryPage.tsx'
 import { KpisPage } from '@/features/kpis/KpisPage.tsx'
 import { OrdersPage } from '@/features/orders/OrdersPage.tsx'
+import { ReservationsPage } from '@/features/reservations/ReservationsPage.tsx'
 import { PosPage } from '@/features/pos/PosPage.tsx'
 import { SalesPage } from '@/features/sales/SalesPage.tsx'
 import { SettingsPage } from '@/features/settings/SettingsPage.tsx'
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/facturacion" element={<PosPage />} />
           </Route>
           <Route element={<RequireRole roles={['mesero', 'admin']} />}>
+            <Route path="/reservas" element={<ReservationsPage />} />
             <Route path="/pedidos" element={<OrdersPage />} />
             <Route path="/cocina" element={<KitchenPage />} />
           </Route>
