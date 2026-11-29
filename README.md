@@ -12,11 +12,11 @@ Cuatro productos (`completo`, `fuerte`, `sopa`, `porcion`). Completo, fuerte y p
 
 ## Lógica de negocio
 
-- **Roles.** Cajero: solo facturación. Mesero: reservas, pedidos y cocina. Admin: todo. Una cuenta de dueño puede cambiar de vista sin cambiar de usuario.
+- **Roles.** Cajero: solo facturación. Mesero: reservas, pedidos y cocina. Admin: todo. Solo la cuenta de dueño (`VITE_OWNER_EMAIL`) puede cambiar de vista sin cambiar de usuario.
 - **Inventario.** Stock diario por proteína. Si el admin no carga el día, arrastra el saldo del último día con datos. Sin saldo, el mesero no confirma el pedido.
 - **Reservas.** Pedido a nombre de alguien, sin mesa. Al llegar, el mesero asigna mesa y lo manda a cocina; ahí se descuenta stock.
 - **Pedidos.** Mesa obligatoria salvo que todas las líneas sean para llevar. Confirmar descuenta stock en una transacción. Anular (admin) lo devuelve, aunque cocina ya lo haya marcado completado.
-- **Caja.** Precio y recargo se recalculan en el servidor. Descuento en monto o porcentaje. Efectivo, transferencia o tarjeta; en efectivo se registra lo recibido para el vuelto.
+- **Caja.** Precio y recargo se recalculan en el servidor. Descuento en monto o porcentaje. Efectivo o transferencia; en efectivo se registra lo recibido para el vuelto.
 - **Anulaciones.** Ventas y pedidos no se borran: quedan anulados con motivo, usuario y fecha.
 - **Indicadores.** Sobre ventas completadas del rango. Hora pico es el almuerzo (11:30–15:30) en intervalos de 5 minutos.
 

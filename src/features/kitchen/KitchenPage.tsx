@@ -42,7 +42,7 @@ export function KitchenPage() {
       const bounds = dayBounds(todayISO())
       let query = supabase
         .from('orders')
-        .select('*, dining_tables(number), profiles!orders_created_by_fkey(full_name), order_items(*)')
+        .select('*, dining_tables(number), order_items(*)')
         .gte('created_at', bounds.start)
         .lt('created_at', bounds.end)
         .order('created_at', { ascending: true })
@@ -123,7 +123,6 @@ export function KitchenPage() {
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {(ordersQuery.data ?? []).map((order) => {
             const table = one(order.dining_tables)
-            const waiter = one(order.profiles)
             const takeawayOnly = (order.order_items ?? []).every((item) => item.is_takeaway)
             return (
               <article key={order.id} className={cn('rounded-xl border p-2.5', history ? 'border-border bg-card' : tone(order.created_at))}>
@@ -132,7 +131,7 @@ export function KitchenPage() {
                     <p className="font-heading text-lg leading-tight">
                       {table ? `Mesa ${table.number}` : takeawayOnly ? 'PARA LLEVAR' : 'Sin mesa'}
                     </p>
-                    <p className="text-xs text-muted-foreground">#{order.order_number} · {waiter?.full_name ?? 'Mesero'}</p>
+                    <p className="text-xs text-muted-foreground">#{order.order_number}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-base font-semibold leading-tight">{formatElapsed(order.created_at, stoppedAt(order, now || Date.now()))}</p>

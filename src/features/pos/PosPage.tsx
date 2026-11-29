@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRightLeft, Banknote, CreditCard, Minus, Plus } from 'lucide-react'
+import { ArrowRightLeft, Banknote, Minus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { EmptyState, PageHeader } from '@/components/feedback.tsx'
@@ -38,7 +38,6 @@ type Line = {
 const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
   { method: 'efectivo', icon: Banknote },
   { method: 'transferencia', icon: ArrowRightLeft },
-  { method: 'tarjeta', icon: CreditCard },
 ]
 
 export function PosPage() {
@@ -277,7 +276,7 @@ export function PosPage() {
             />
           ) : null}
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {payments.map(({ method, icon: Icon }) => (
             <Button
               key={method}

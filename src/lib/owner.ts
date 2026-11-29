@@ -19,7 +19,7 @@ export function isProtectedAccount(email: string | null | undefined) {
 }
 
 export function canSwitchViews(account: { role: AppRole; email: string } | null) {
-  return Boolean(account && (account.role === 'admin' || isProtectedAccount(account.email)))
+  return Boolean(account && isProtectedAccount(account.email))
 }
 
 export function readStoredViewRole(): AppRole | null {
