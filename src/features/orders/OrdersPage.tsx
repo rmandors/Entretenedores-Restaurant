@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { EmptyState, PageHeader } from '@/components/feedback.tsx'
+import { PageHeader } from '@/components/feedback.tsx'
 import { Button } from '@/components/ui/button.tsx'
-import { Input } from '@/components/ui/input.tsx'
+import { OrderComposer } from '@/features/orders/OrderComposer.tsx'
 import { dayBounds, errorMessage, todayISO } from '@/lib/format.ts'
 import { fetchDailyInventory, fetchProducts, fetchProteins, fetchSettings, fetchTables } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
@@ -27,10 +27,6 @@ export function OrdersPage() {
   const queryClient = useQueryClient()
   const [tableId, setTableId] = useState<string | null>(null)
   const [lines, setLines] = useState<CartLine[]>([])
-  const [draftProduct, setDraftProduct] = useState<string | null>(null)
-  const [draftProtein, setDraftProtein] = useState<string | null>(null)
-  const [draftTakeaway, setDraftTakeaway] = useState(false)
-  const [draftNotes, setDraftNotes] = useState('')
 
   const tablesQuery = useQuery({ queryKey: ['tables'], queryFn: fetchTables })
   const productsQuery = useQuery({ queryKey: ['products'], queryFn: fetchProducts })
@@ -77,37 +73,10 @@ export function OrdersPage() {
     return map
   }, [inventoryQuery.data])
 
-  function addLine() {
-    const product = productsQuery.data?.find((item) => item.id === draftProduct)
-    if (!product) {
-      toast.error('Elige un producto')
-      return
-    }
-    if (product.requires_protein && !draftProtein) {
-      toast.error('Elige la proteína')
-      return
-    }
-    const protein = proteinsQuery.data?.find((item) => item.id === draftProtein)
-    const remaining = draftProtein ? remainingByProtein.get(draftProtein) ?? 0 : 0
-    if (product.requires_protein && remaining <= 0) {
-      toast.error('Agotado')
-      return
-    }
-    setLines((current) => [
-      ...current,
-      {
-        key: crypto.randomUUID(),
-        productId: product.id,
-        productName: product.name,
-        proteinId: product.requires_protein ? draftProtein : null,
-        proteinName: product.requires_protein ? protein?.name ?? null : null,
-        quantity: 1,
-        isTakeaway: draftTakeaway,
-        notes: draftNotes,
-        requiresProtein: product.requires_protein,
-      },
-    ])
-    setDraftNotes('')
+  function leftover(proteinId: string, current = lines) {
+    const stock = remainingByProtein.get(proteinId) ?? 0
+    const used = current.filter((line) => line.proteinId === proteinId).reduce((sum, line) => sum + line.quantity, 0)
+    return stock - used
   }
 
   const confirm = useMutation({
@@ -142,7 +111,7 @@ export function OrdersPage() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
         <PageHeader title="Pedidos" description="Elige mesa, arma el pedido y confírmalo. El stock se descuenta al confirmar." />
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5">
+        <div className="grid grid-cols-5 gap-2">
           {(tablesQuery.data ?? []).map((table) => {
             const busy = occupied.has(table.id)
             return (
@@ -151,76 +120,40 @@ export function OrdersPage() {
                 type="button"
                 onClick={() => setTableId(table.id)}
                 className={cn(
-                  'min-h-16 rounded-xl border text-lg font-semibold',
+                  'min-h-14 rounded-xl border text-base font-semibold',
                   tableId === table.id && 'ring-2 ring-primary',
                   busy ? 'border-amber-400 bg-amber-400/15' : 'border-border bg-card',
                 )}
               >
                 {table.number}
-                <span className="block text-sm font-normal">{busy ? 'Ocupada' : 'Libre'}</span>
+                <span className="block text-xs font-normal">{busy ? 'Ocupada' : 'Libre'}</span>
               </button>
             )
           })}
         </div>
         {allTakeaway ? (
-          <Button variant="outline" className="mt-3 h-12" onClick={() => setTableId(null)}>Pedido sin mesa (todo para llevar)</Button>
+          <Button variant="outline" className="mt-3 h-11" onClick={() => setTableId(null)}>Pedido sin mesa (todo para llevar)</Button>
         ) : null}
-
-        <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4">
-          <p className="text-lg font-medium">Agregar ítem</p>
-          <div className="flex flex-wrap gap-2">
-            {(productsQuery.data ?? []).map((product) => (
-              <Button key={product.id} className="h-12" variant={draftProduct === product.id ? 'default' : 'outline'} onClick={() => { setDraftProduct(product.id); if (!product.requires_protein) setDraftProtein(null) }}>
-                {product.name}
-              </Button>
-            ))}
-          </div>
-          {productsQuery.data?.find((item) => item.id === draftProduct)?.requires_protein ? (
-            <div className="flex flex-wrap gap-2">
-              {(proteinsQuery.data ?? []).map((protein) => {
-                const remaining = remainingByProtein.get(protein.id) ?? 0
-                const gone = remaining <= 0
-                return (
-                  <Button key={protein.id} className="h-12" disabled={gone} variant={draftProtein === protein.id ? 'default' : 'outline'} onClick={() => setDraftProtein(protein.id)}>
-                    {protein.name} {gone ? '(Agotado)' : `(${remaining})`}
-                  </Button>
-                )
-              })}
-            </div>
-          ) : null}
-          <label className="flex min-h-12 items-center gap-2">
-            <input type="checkbox" checked={draftTakeaway} onChange={(event) => setDraftTakeaway(event.target.checked)} />
-            Para llevar
-          </label>
-          <Input value={draftNotes} onChange={(event) => setDraftNotes(event.target.value)} placeholder="Observaciones" />
-          <Button className="h-12" onClick={addLine}>Agregar al pedido</Button>
+        <div className="mt-5">
+          <OrderComposer
+            lines={lines}
+            onLinesChange={setLines}
+            products={productsQuery.data ?? []}
+            proteins={proteinsQuery.data ?? []}
+            leftover={leftover}
+          />
         </div>
-
-        {lines.length === 0 ? (
-          <div className="mt-6"><EmptyState title="Pedido vacío" detail="Agrega productos antes de confirmar." /></div>
-        ) : (
-          <div className="mt-6 grid gap-2">
-            {lines.map((line) => (
-              <div key={line.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-3">
-                <div>
-                  <p className="text-lg">{line.quantity} × {line.productName}{line.proteinName ? ` · ${line.proteinName}` : ''}</p>
-                  {line.isTakeaway ? <p className="text-primary">PARA LLEVAR</p> : null}
-                  {line.notes ? <p className="text-muted-foreground">{line.notes}</p> : null}
-                </div>
-                <Button variant="outline" className="h-12" onClick={() => setLines((current) => current.filter((item) => item.key !== line.key))}>Quitar</Button>
-              </div>
-            ))}
-            <Button className="h-14 text-lg" disabled={confirm.isPending} onClick={() => confirm.mutate()}>
-              {confirm.isPending ? 'Enviando…' : 'Confirmar pedido'}
-            </Button>
-          </div>
-        )}
+        {lines.length > 0 ? (
+          <Button className="mt-4 h-14 w-full text-lg" disabled={confirm.isPending} onClick={() => confirm.mutate()}>
+            {confirm.isPending ? 'Enviando…' : 'Confirmar pedido'}
+          </Button>
+        ) : null}
       </div>
       <aside className="rounded-3xl border border-border bg-card p-4">
         <p className="mb-3 text-lg font-semibold">Stock del día</p>
         <div className="grid gap-2">
           {(proteinsQuery.data ?? []).map((protein) => {
-            const remaining = remainingByProtein.get(protein.id) ?? 0
+            const remaining = leftover(protein.id)
             const tone = remaining <= 0 ? 'text-destructive' : remaining <= low ? 'text-amber-300' : 'text-emerald-300'
             return (
               <div key={protein.id} className="rounded-xl border border-border px-3 py-3">
