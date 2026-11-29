@@ -203,7 +203,7 @@ export function SalesPage() {
               <ul className="mt-3 text-base">
                 {(sale.sale_items ?? []).map((item) => (
                   <li key={item.id}>
-                    {item.quantity} × {item.product_name}{item.is_takeaway ? ' · para llevar' : ''} · {formatMoney(item.line_total)}
+                    {item.quantity} × {item.product_name}{item.protein_name ? ` · ${item.protein_name}` : ''}{item.is_takeaway ? ' · para llevar' : ''} · {formatMoney(item.line_total)}
                   </li>
                 ))}
               </ul>

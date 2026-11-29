@@ -6,7 +6,7 @@ export type ReservationStatus = 'pendiente' | 'enviada' | 'cancelada'
 export type PriceTariff = 'semana' | 'fin_de_semana'
 export type MovementReason = 'inicial' | 'pedido' | 'ajuste' | 'devolucion'
 export type DiscountKind = 'monto' | 'porcentaje'
-export type ProductCode = 'completo' | 'fuerte' | 'sopa'
+export type ProductCode = 'completo' | 'fuerte' | 'sopa' | 'porcion'
 
 export type Profile = {
   id: string
@@ -141,6 +141,8 @@ export type SaleItem = {
   unit_price: number
   takeaway_surcharge: number
   is_takeaway: boolean
+  protein_id?: string | null
+  protein_name?: string | null
   line_total: number
 }
 

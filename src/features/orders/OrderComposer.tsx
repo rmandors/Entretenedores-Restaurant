@@ -22,9 +22,8 @@ export function OrderComposer({
   enforceStock?: boolean
 }) {
   const [draftProduct, setDraftProduct] = useState<string | null>(null)
+  const [draftProtein, setDraftProtein] = useState<string | null>(null)
   const [draftTakeaway, setDraftTakeaway] = useState(false)
-  const selectedProduct = products.find((item) => item.id === draftProduct)
-  const needsProtein = Boolean(selectedProduct?.requires_protein)
   const dineIn = lines.filter((line) => !line.isTakeaway)
   const takeaway = lines.filter((line) => line.isTakeaway)
   const dineInQty = dineIn.reduce((sum, line) => sum + line.quantity, 0)
@@ -67,15 +66,18 @@ export function OrderComposer({
 
   function onProduct(product: Product) {
     setDraftProduct(product.id)
+    setDraftProtein(null)
     if (!product.requires_protein) bumpLine(product, null, null)
   }
 
-  function onProtein(proteinId: string, proteinName: string) {
-    if (!selectedProduct?.requires_protein) {
-      toast.error('Elige un almuerzo')
+  function onProtein(protein: Protein) {
+    setDraftProtein(protein.id)
+    const product = products.find((item) => item.id === draftProduct)
+    if (!product?.requires_protein) {
+      toast.error('Elige completo, fuerte o porción')
       return
     }
-    bumpLine(selectedProduct, proteinId, proteinName)
+    bumpLine(product, protein.id, protein.name)
   }
 
   function changeQty(key: string, delta: number) {
@@ -111,13 +113,13 @@ export function OrderComposer({
           Para llevar{takeawayQty > 0 ? ` · ${takeawayQty}` : ''}
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2">
         {products.map((product) => (
           <button
             key={product.id}
             type="button"
             className={cn(
-              'min-h-24 rounded-2xl border bg-card px-4 py-5 text-left text-xl font-semibold',
+              'min-h-12 rounded-xl border bg-card px-3 py-2 text-left text-base font-semibold',
               draftProduct === product.id ? 'border-primary ring-2 ring-primary' : 'border-border',
             )}
             onClick={() => onProduct(product)}
@@ -126,17 +128,26 @@ export function OrderComposer({
           </button>
         ))}
       </div>
-      {needsProtein ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {proteins.map((protein) => {
-            const remaining = leftover(protein.id)
-            const gone = enforceStock && remaining <= 0
-            return (
-              <Button key={protein.id} className="h-12" disabled={gone} variant="outline" onClick={() => onProtein(protein.id, protein.name)}>
-                {protein.name} {enforceStock ? (gone ? '(Agotado)' : `(${remaining})`) : ''}
-              </Button>
-            )
-          })}
+      {proteins.length > 0 ? (
+        <div className="mt-3">
+          <p className="mb-2 text-sm text-muted-foreground">Proteína (completo, fuerte y porción)</p>
+          <div className="flex flex-wrap gap-2">
+            {proteins.map((protein) => {
+              const remaining = leftover(protein.id)
+              const gone = enforceStock && remaining <= 0
+              return (
+                <Button
+                  key={protein.id}
+                  className="h-12"
+                  disabled={gone}
+                  variant={draftProtein === protein.id ? 'default' : 'outline'}
+                  onClick={() => onProtein(protein)}
+                >
+                  {protein.name} {gone ? '(Agotado)' : `(${remaining})`}
+                </Button>
+              )
+            })}
+          </div>
         </div>
       ) : null}
       {lines.length === 0 ? (

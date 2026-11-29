@@ -120,47 +120,47 @@ export function KitchenPage() {
       {(ordersQuery.data ?? []).length === 0 && !ordersQuery.isError ? (
         <EmptyState title={history ? 'Sin historial hoy' : 'Nada pendiente'} detail="Los pedidos confirmados aparecen aquí al instante." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {(ordersQuery.data ?? []).map((order) => {
             const table = one(order.dining_tables)
             const waiter = one(order.profiles)
             const takeawayOnly = (order.order_items ?? []).every((item) => item.is_takeaway)
             return (
-              <article key={order.id} className={cn('rounded-2xl border p-4', history ? 'border-border bg-card' : tone(order.created_at))}>
+              <article key={order.id} className={cn('rounded-xl border p-2.5', history ? 'border-border bg-card' : tone(order.created_at))}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-heading text-2xl">
+                    <p className="font-heading text-lg leading-tight">
                       {table ? `Mesa ${table.number}` : takeawayOnly ? 'PARA LLEVAR' : 'Sin mesa'}
                     </p>
-                    <p className="text-muted-foreground">#{order.order_number} · {waiter?.full_name ?? 'Mesero'}</p>
+                    <p className="text-xs text-muted-foreground">#{order.order_number} · {waiter?.full_name ?? 'Mesero'}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-semibold">{formatElapsed(order.created_at, stoppedAt(order, now || Date.now()))}</p>
-                    <p className="text-sm text-muted-foreground">Inicio {formatTime(order.created_at)}</p>
+                    <p className="text-base font-semibold leading-tight">{formatElapsed(order.created_at, stoppedAt(order, now || Date.now()))}</p>
+                    <p className="text-xs text-muted-foreground">Inicio {formatTime(order.created_at)}</p>
                   </div>
                 </div>
-                <ul className="mt-3 grid gap-2">
+                <ul className="mt-1.5 grid gap-1">
                   {(order.order_items ?? []).map((item) => (
-                    <li key={item.id} className={cn('rounded-xl px-3 py-2', item.is_takeaway ? 'bg-primary/20 font-semibold' : 'bg-background/40')}>
+                    <li key={item.id} className={cn('rounded-md px-2 py-1 text-sm', item.is_takeaway ? 'bg-primary/20 font-semibold' : 'bg-background/40')}>
                       {item.quantity} × {item.product_name}
                       {item.protein_name ? ` · ${item.protein_name}` : ''}
                       {item.is_takeaway ? ' · PARA LLEVAR' : ''}
-                      {item.notes ? <span className="block text-base font-normal text-muted-foreground">{item.notes}</span> : null}
+                      {item.notes ? <span className="block text-xs font-normal text-muted-foreground">{item.notes}</span> : null}
                     </li>
                   ))}
                 </ul>
                 {order.status === 'pendiente' ? (
-                  <div className="mt-4 grid gap-2">
-                    <Button className="h-14 w-full text-lg" disabled={complete.isPending} onClick={() => complete.mutate(order.id)}>
+                  <div className="mt-2 grid gap-1.5">
+                    <Button className="h-9 w-full" disabled={complete.isPending} onClick={() => complete.mutate(order.id)}>
                       Completar
                     </Button>
                     {profile?.role === 'admin' ? (
-                      <Button variant="outline" className="h-12" onClick={() => setVoiding(order)}>Anular</Button>
+                      <Button variant="outline" className="h-8" onClick={() => setVoiding(order)}>Anular</Button>
                     ) : null}
                   </div>
                 ) : (
-                  <div className="mt-3">
-                    <p className="text-muted-foreground">
+                  <div className="mt-1.5">
+                    <p className="text-xs text-muted-foreground">
                       {order.status === 'completado' && order.completed_at
                         ? `Listo a las ${formatDateTime(order.completed_at)}`
                         : order.voided_at
@@ -168,7 +168,7 @@ export function KitchenPage() {
                           : 'Anulado'}
                     </p>
                     {profile?.role === 'admin' && order.status !== 'anulado' ? (
-                      <Button variant="outline" className="mt-2 h-12" onClick={() => setVoiding(order)}>Anular</Button>
+                      <Button variant="outline" className="mt-1.5 h-8" onClick={() => setVoiding(order)}>Anular</Button>
                     ) : null}
                   </div>
                 )}

@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label.tsx'
 import { OrderComposer } from '@/features/orders/OrderComposer.tsx'
 import { asNumber, dayBounds, errorMessage, formatTime, todayISO } from '@/lib/format.ts'
 import { reservationStatusLabels } from '@/lib/labels.ts'
-import { fetchDailyInventory, fetchProducts, fetchProteins, fetchTables } from '@/lib/queries.ts'
+import { fetchDailyInventory, fetchProducts, fetchProteins, fetchSettings, fetchTables } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
 import { supabase } from '@/lib/supabase.ts'
 import type { CartLine, Order, Reservation } from '@/lib/types.ts'
@@ -44,6 +44,7 @@ export function ReservationsPage() {
   const productsQuery = useQuery({ queryKey: ['products'], queryFn: fetchProducts })
   const proteinsQuery = useQuery({ queryKey: ['proteins'], queryFn: () => fetchProteins(true) })
   const inventoryQuery = useQuery({ queryKey: ['daily_inventory', todayISO()], queryFn: () => fetchDailyInventory(todayISO()) })
+  const settingsQuery = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
   const reservationsQuery = useQuery({
     queryKey: ['reservations'],
     queryFn: async () => {
@@ -93,6 +94,7 @@ export function ReservationsPage() {
 
   const occupied = new Set((ordersQuery.data ?? []).map((order) => order.table_id).filter(Boolean))
   const pending = (reservationsQuery.data ?? []).filter((row) => row.status === 'pendiente')
+  const low = settingsQuery.data?.low_stock_threshold ?? 5
   const remainingByProtein = useMemo(() => {
     const map = new Map<string, number>()
     for (const row of inventoryQuery.data ?? []) map.set(row.protein_id, row.remaining_qty)
@@ -156,7 +158,8 @@ export function ReservationsPage() {
   })
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid gap-8">
       <section>
         <PageHeader title="Reservas" description="Arma el pedido a nombre de alguien. Cuando llegue, asígnale mesa y mándalo a cocina. El stock se descuenta en ese momento." />
         <div className="mb-4 max-w-md">
@@ -262,6 +265,22 @@ export function ReservationsPage() {
           </div>
         )}
       </section>
+      </div>
+      <aside className="self-start rounded-3xl border border-border bg-card p-4">
+        <p className="mb-3 text-lg font-semibold">Stock del día</p>
+        <div className="grid gap-2">
+          {(proteinsQuery.data ?? []).map((protein) => {
+            const remaining = leftover(protein.id)
+            const tone = remaining <= 0 ? 'text-destructive' : remaining <= low ? 'text-amber-300' : 'text-emerald-300'
+            return (
+              <div key={protein.id} className="rounded-xl border border-border px-3 py-3">
+                <p className="font-medium">{protein.name}</p>
+                <p className={cn('text-2xl font-semibold', tone)}>{remaining <= 0 ? 'Agotado' : remaining}</p>
+              </div>
+            )
+          })}
+        </div>
+      </aside>
     </div>
   )
 }

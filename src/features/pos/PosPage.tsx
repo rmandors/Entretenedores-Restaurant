@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRightLeft, Banknote, CreditCard, Minus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -11,19 +11,29 @@ import { Textarea } from '@/components/ui/textarea.tsx'
 import { asNumber, errorMessage, formatMoney, roundMoney, todayISO } from '@/lib/format.ts'
 import { paymentLabels } from '@/lib/labels.ts'
 import { applyDiscount, lineTotal, tariffForDate } from '@/lib/pricing.ts'
-import { fetchPriceRules, fetchProducts, fetchSettings } from '@/lib/queries.ts'
+import { fetchPriceRules, fetchProducts, fetchProteins, fetchSettings } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
-import type { DiscountKind, PaymentMethod } from '@/lib/types.ts'
+import type { DiscountKind, PaymentMethod, Product, Protein } from '@/lib/types.ts'
+import { cn } from '@/lib/utils.ts'
 
 const saleSchema = z.object({
   items: z.array(z.object({
     product_id: z.string().uuid(),
     quantity: z.number().int().min(1),
     is_takeaway: z.boolean(),
+    protein_id: z.string().uuid().nullable().optional(),
   })).min(1),
 })
 
-type Line = { key: string; productId: string; name: string; quantity: number; isTakeaway: boolean }
+type Line = {
+  key: string
+  productId: string
+  name: string
+  quantity: number
+  isTakeaway: boolean
+  proteinId: string | null
+  proteinName: string | null
+}
 
 const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
   { method: 'efectivo', icon: Banknote },
@@ -32,6 +42,7 @@ const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
 ]
 
 export function PosPage() {
+  const queryClient = useQueryClient()
   const [lines, setLines] = useState<Line[]>([])
   const [payment, setPayment] = useState<PaymentMethod>('efectivo')
   const [discountKind, setDiscountKind] = useState<DiscountKind>('monto')
@@ -39,9 +50,11 @@ export function PosPage() {
   const [discountReason, setDiscountReason] = useState('')
   const [note, setNote] = useState('')
   const [draftTakeaway, setDraftTakeaway] = useState(false)
+  const [draftProduct, setDraftProduct] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState<{ number: number; total: number } | null>(null)
 
   const productsQuery = useQuery({ queryKey: ['products'], queryFn: fetchProducts })
+  const proteinsQuery = useQuery({ queryKey: ['proteins'], queryFn: () => fetchProteins(true) })
   const pricesQuery = useQuery({ queryKey: ['price_rules'], queryFn: fetchPriceRules })
   const settingsQuery = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
 
@@ -67,15 +80,43 @@ export function PosPage() {
   const dineInQty = dineIn.reduce((sum, line) => sum + line.quantity, 0)
   const takeawayQty = takeaway.reduce((sum, line) => sum + line.quantity, 0)
 
-  function addProduct(productId: string, name: string) {
+  function bumpLine(product: Product, proteinId: string | null, proteinName: string | null) {
     setConfirmed(null)
     setLines((current) => {
-      const existing = current.find((line) => line.productId === productId && line.isTakeaway === draftTakeaway)
+      const existing = current.find((line) => (
+        line.productId === product.id
+        && line.proteinId === proteinId
+        && line.isTakeaway === draftTakeaway
+      ))
       if (existing) {
         return current.map((line) => line.key === existing.key ? { ...line, quantity: line.quantity + 1 } : line)
       }
-      return [...current, { key: crypto.randomUUID(), productId, name, quantity: 1, isTakeaway: draftTakeaway }]
+      return [...current, {
+        key: crypto.randomUUID(),
+        productId: product.id,
+        name: product.name,
+        quantity: 1,
+        isTakeaway: draftTakeaway,
+        proteinId,
+        proteinName,
+      }]
     })
+  }
+
+  function onProduct(product: Product) {
+    setDraftProduct(product.id)
+    if (product.code === 'porcion') return
+    bumpLine(product, null, null)
+  }
+
+  function onProtein(protein: Protein) {
+    const product = productsQuery.data?.find((item) => item.id === draftProduct)
+    if (product?.code !== 'porcion') {
+      toast.error('Elige porción')
+      return
+    }
+    bumpLine(product, protein.id, protein.name)
+    setDraftProduct(null)
   }
 
   function changeQty(key: string, delta: number) {
@@ -93,6 +134,7 @@ export function PosPage() {
           product_id: line.productId,
           quantity: line.quantity,
           is_takeaway: line.isTakeaway,
+          protein_id: line.proteinId,
         })),
       })
       return rpc<{ sale_number: number; total: number }>('register_sale', {
@@ -113,6 +155,7 @@ export function PosPage() {
       setDiscountValue('')
       setDiscountReason('')
       setNote('')
+      void queryClient.invalidateQueries({ queryKey: ['daily_inventory'] })
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
@@ -150,18 +193,33 @@ export function PosPage() {
             Para llevar{takeawayQty > 0 ? ` · ${takeawayQty}` : ''}
           </Button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2">
           {(productsQuery.data ?? []).map((product) => (
             <button
               key={product.id}
               type="button"
-              className="min-h-24 rounded-2xl border border-border bg-card px-4 py-5 text-left text-xl font-semibold"
-              onClick={() => addProduct(product.id, product.name)}
+              className={cn(
+                'min-h-12 rounded-xl border bg-card px-3 py-2 text-left text-base font-semibold',
+                draftProduct === product.id ? 'border-primary ring-2 ring-primary' : 'border-border',
+              )}
+              onClick={() => onProduct(product)}
             >
               {product.name}
             </button>
           ))}
         </div>
+        {productsQuery.data?.find((item) => item.id === draftProduct)?.code === 'porcion' ? (
+          <div className="mt-3">
+            <p className="mb-2 text-sm text-muted-foreground">Proteína de la porción</p>
+            <div className="flex flex-wrap gap-2">
+              {(proteinsQuery.data ?? []).map((protein) => (
+                <Button key={protein.id} className="h-12" variant="outline" onClick={() => onProtein(protein)}>
+                  {protein.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {lines.length === 0 ? (
           <div className="mt-6">
             <EmptyState title="Sin productos" detail="Elige para servir o para llevar y toca un producto." />
@@ -285,7 +343,7 @@ function TicketGroup({
           {lines.map((line) => (
             <div key={line.key} className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/50 px-3 py-2">
               <div className="min-w-32 flex-1">
-                <p className="font-medium">{line.name}</p>
+                <p className="font-medium">{line.name}{line.proteinName ? ` · ${line.proteinName}` : ''}</p>
                 <p className="text-xs text-muted-foreground">{formatMoney(line.unit)} c/u</p>
               </div>
               <div className="flex items-center gap-2">

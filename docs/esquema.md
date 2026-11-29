@@ -11,14 +11,14 @@ Zona horaria de negocio: `America/Guayaquil`. Dinero: `numeric(10,2)`.
 - `price_tariff`: `semana`, `fin_de_semana`
 - `movement_reason`: `inicial`, `pedido`, `ajuste`, `devolucion`
 - `discount_kind`: `monto`, `porcentaje`
-- `product_code`: `completo`, `fuerte`, `sopa`
+- `product_code`: `completo`, `fuerte`, `sopa`, `porcion`
 
 ## Tablas
 
 | Tabla | Notas |
 |---|---|
 | `profiles` | `id` = `auth.users`. Rol y `active`. |
-| `products` | Tres filas semilla. `requires_protein` true en completo y fuerte. |
+| `products` | Completo, fuerte, sopa y porción. `requires_protein` en completo, fuerte y porción. |
 | `price_rules` | Único `(product_id, tariff)`. |
 | `settings` | Una fila (`id = 1`): recargo para llevar, umbrales cocina, stock bajo. |
 | `dining_tables` | Números 1–20. |

@@ -129,10 +129,10 @@ export function AppShell() {
   }
 
   return (
-    <div className="min-h-svh">
+    <div className="flex min-h-svh flex-col">
       <OfflineGate />
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+        <div className="flex h-16 w-full items-center gap-3 px-4 md:px-5">
           <Button variant="ghost" size="icon" className="size-12 md:hidden" onClick={() => setOpen(true)}>
             <Menu />
             <span className="sr-only">Abrir menú</span>
@@ -168,11 +168,11 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-7xl md:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="hidden px-4 py-5 md:block">
+      <div className="flex min-h-0 flex-1">
+        <aside className="sticky top-16 hidden h-[calc(100svh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-border/80 px-4 py-5 md:block">
           <NavItems items={visible} />
         </aside>
-        <main className="min-w-0 px-4 py-5 md:px-6 md:py-6">
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-6 md:py-6">
           <Outlet />
         </main>
       </div>
