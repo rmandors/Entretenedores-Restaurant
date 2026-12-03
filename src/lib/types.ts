@@ -69,6 +69,7 @@ export type InventoryMovement = {
   change: number
   reason: MovementReason
   order_id: string | null
+  reservation_id?: string | null
   created_by: string | null
   note: string | null
   created_at: string
@@ -103,6 +104,7 @@ export type Order = {
   voided_by: string | null
   dining_tables?: { number: number } | { number: number }[] | null
   profiles?: { full_name: string } | { full_name: string }[] | null
+  reservations?: { guest_name: string } | { guest_name: string }[] | null
   order_items?: OrderItem[]
 }
 
