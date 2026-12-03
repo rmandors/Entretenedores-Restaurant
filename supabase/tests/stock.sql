@@ -3,5 +3,7 @@
 -- 2. Si remaining = 0, el RPC responde Agotado.
 -- 3. Si remaining < cantidad, rechaza el pedido entero.
 -- 4. void_order devuelve el stock aunque el pedido esté completado.
+-- 5. create_reservation descuenta stock; send_reservation no vuelve a descontar.
+-- 6. cancel_reservation (pendiente) devuelve el stock.
 
 select 'ver docs/esquema.md y src/lib/pricing.test.ts'::text;

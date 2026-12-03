@@ -14,7 +14,7 @@ Cuatro productos (`completo`, `fuerte`, `sopa`, `porcion`). Completo, fuerte y p
 
 - **Roles.** Cajero: solo facturación. Mesero: reservas, pedidos y cocina. Admin: todo. Solo la cuenta de dueño (`VITE_OWNER_EMAIL`) puede cambiar de vista sin cambiar de usuario.
 - **Inventario.** Stock diario por proteína. Si el admin no carga el día, arrastra el saldo del último día con datos. Sin saldo, el mesero no confirma el pedido.
-- **Reservas.** Pedido a nombre de alguien, sin mesa. Al llegar, el mesero asigna mesa y lo manda a cocina; ahí se descuenta stock.
+- **Reservas.** Pedido a nombre de alguien, sin mesa. El stock se descuenta al guardar la reserva. Al llegar, el mesero asigna mesa y lo manda a cocina (sin descontar de nuevo); la comanda indica a nombre de quién es.
 - **Pedidos.** Mesa obligatoria salvo que todas las líneas sean para llevar. Confirmar descuenta stock en una transacción. Anular (admin) lo devuelve, aunque cocina ya lo haya marcado completado.
 - **Caja.** Precio y recargo se recalculan en el servidor. Descuento en monto o porcentaje. Efectivo o transferencia; en efectivo se registra lo recibido para el vuelto.
 - **Anulaciones.** Ventas y pedidos no se borran: quedan anulados con motivo, usuario y fecha.

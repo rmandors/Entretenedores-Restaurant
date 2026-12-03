@@ -26,7 +26,7 @@ Zona horaria de negocio: `America/Guayaquil`. Dinero: `numeric(10,2)`.
 | `daily_inventory` | Único `(business_date, protein_id)`. `initial_qty`, `remaining_qty`. |
 | `inventory_movements` | Quién, cuándo, `change` entero, `order_id` opcional. |
 | `reservations` | Pedido anticipado a nombre de alguien. `pendiente` / `enviada` / `cancelada`. |
-| `reservation_items` | Snapshot de producto/proteína. Stock se descuenta al enviar. |
+| `reservation_items` | Snapshot de producto/proteína. Stock se descuenta al crear la reserva. |
 | `orders` | `table_id` nullable. `created_by`. Anulación lógica. |
 | `order_items` | `is_takeaway`, `protein_id` (null en sopa), snapshots de nombre. |
 | `sales` | Descuento, método, `cash_received` si efectivo. Anulación lógica. |
@@ -51,10 +51,10 @@ Inserts/updates de ventas, pedidos e inventario solo por RPC.
 - `business_date()` → fecha en Guayaquil.
 - `current_tariff()` → `semana` o `fin_de_semana`.
 - `ensure_daily_inventory(date)` → crea filas del día copiando `remaining_qty` del último día con datos.
-- `create_reservation(guest_name, items jsonb)` → guarda el pedido sin descontar stock.
-- `send_reservation(id, table_id)` → `confirm_order` y marca la reserva como enviada.
-- `cancel_reservation(id)` → solo si sigue pendiente.
-- `confirm_order(table_id, items jsonb)` → `FOR UPDATE` del stock; rechaza si no alcanza.
+- `create_reservation(guest_name, items jsonb)` → guarda el pedido y descuenta stock (`FOR UPDATE`).
+- `send_reservation(id, table_id)` → crea el pedido de cocina **sin** volver a descontar stock; la comanda lleva el nombre de la reserva.
+- `cancel_reservation(id)` → solo si sigue pendiente; devuelve el stock.
+- `confirm_order(table_id, items jsonb)` → `FOR UPDATE` del stock; rechaza si no alcanza. Las reservas lo invocan con consumo desactivado.
 - `void_order(id, reason)` → admin; devuelve stock.
 - `complete_order(id)` → mesero/admin; pendiente → completado.
 - `register_sale(items, payment, discount_*)` → recalcula precios en servidor.

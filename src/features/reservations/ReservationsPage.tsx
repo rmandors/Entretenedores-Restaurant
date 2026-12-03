@@ -119,10 +119,11 @@ export function ReservationsPage() {
       return rpc('create_reservation', { p_guest_name: guestName, p_items: items })
     },
     onSuccess: () => {
-      toast.success('Reserva guardada')
+      toast.success('Reserva guardada y stock descontado')
       setGuestName('')
       setLines([])
       void queryClient.invalidateQueries({ queryKey: ['reservations'] })
+      void queryClient.invalidateQueries({ queryKey: ['daily_inventory'] })
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
@@ -150,9 +151,10 @@ export function ReservationsPage() {
   const cancelReservation = useMutation({
     mutationFn: (id: string) => rpc('cancel_reservation', { p_reservation_id: id }),
     onSuccess: () => {
-      toast.success('Reserva cancelada')
+      toast.success('Reserva cancelada y stock devuelto')
       setSendingId(null)
       void queryClient.invalidateQueries({ queryKey: ['reservations'] })
+      void queryClient.invalidateQueries({ queryKey: ['daily_inventory'] })
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
@@ -161,7 +163,7 @@ export function ReservationsPage() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="grid gap-8">
       <section>
-        <PageHeader title="Reservas" description="Arma el pedido a nombre de alguien. Cuando llegue, asígnale mesa y mándalo a cocina. El stock se descuenta en ese momento." />
+        <PageHeader title="Reservas" description="Arma el pedido a nombre de alguien. El stock se descuenta al guardar. Cuando llegue, asígnale mesa y mándalo a cocina." />
         <div className="mb-4 max-w-md">
           <Label htmlFor="guest-name">A nombre de</Label>
           <Input
@@ -178,7 +180,7 @@ export function ReservationsPage() {
           products={productsQuery.data ?? []}
           proteins={proteinsQuery.data ?? []}
           leftover={leftover}
-          enforceStock={false}
+          enforceStock
         />
         {lines.length > 0 ? (
           <Button className="mt-4 h-14 w-full max-w-md text-lg" disabled={createReservation.isPending} onClick={() => createReservation.mutate()}>
