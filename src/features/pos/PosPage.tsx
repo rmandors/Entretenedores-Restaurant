@@ -35,6 +35,10 @@ type Line = {
   proteinName: string | null
 }
 
+function registerAsksProtein(code: Product['code']) {
+  return code === 'porcion' || code === 'medio'
+}
+
 const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
   { method: 'efectivo', icon: Banknote },
   { method: 'transferencia', icon: ArrowRightLeft },
@@ -78,6 +82,7 @@ export function PosPage() {
   const takeaway = priced.filter((line) => line.isTakeaway)
   const dineInQty = dineIn.reduce((sum, line) => sum + line.quantity, 0)
   const takeawayQty = takeaway.reduce((sum, line) => sum + line.quantity, 0)
+  const draft = productsQuery.data?.find((item) => item.id === draftProduct) ?? null
 
   function bumpLine(product: Product, proteinId: string | null, proteinName: string | null) {
     setConfirmed(null)
@@ -104,14 +109,14 @@ export function PosPage() {
 
   function onProduct(product: Product) {
     setDraftProduct(product.id)
-    if (product.code === 'porcion') return
+    if (registerAsksProtein(product.code)) return
     bumpLine(product, null, null)
   }
 
   function onProtein(protein: Protein) {
     const product = productsQuery.data?.find((item) => item.id === draftProduct)
-    if (product?.code !== 'porcion') {
-      toast.error('Elige porción')
+    if (!product || !registerAsksProtein(product.code)) {
+      toast.error('Elige medio o porción')
       return
     }
     bumpLine(product, protein.id, protein.name)
@@ -207,9 +212,9 @@ export function PosPage() {
             </button>
           ))}
         </div>
-        {productsQuery.data?.find((item) => item.id === draftProduct)?.code === 'porcion' ? (
+        {draft && registerAsksProtein(draft.code) ? (
           <div className="mt-3">
-            <p className="mb-2 text-sm text-muted-foreground">Proteína de la porción</p>
+            <p className="mb-2 text-sm text-muted-foreground">Proteína de {draft.name.toLowerCase()}</p>
             <div className="flex flex-wrap gap-2">
               {(proteinsQuery.data ?? []).map((protein) => (
                 <Button key={protein.id} className="h-12" variant="outline" onClick={() => onProtein(protein)}>

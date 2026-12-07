@@ -98,7 +98,7 @@ export function SalesPage() {
     const rows = [['Numero', 'Fecha', 'Cajero', 'Pago', 'Descuento', 'Total', 'Estado', 'Nota', 'Items']]
     for (const sale of salesQuery.data ?? []) {
       const items = (sale.sale_items ?? [])
-        .map((item) => `${item.quantity} ${item.product_name}${item.is_takeaway ? ' (llevar)' : ''}`)
+        .map((item) => `${item.quantity} ${item.product_name}${item.protein_name ? ` ${item.protein_name}` : ''}${item.is_takeaway ? ' (llevar)' : ''}`)
         .join('; ')
       rows.push([
         String(sale.sale_number),

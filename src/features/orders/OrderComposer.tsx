@@ -74,7 +74,7 @@ export function OrderComposer({
     setDraftProtein(protein.id)
     const product = products.find((item) => item.id === draftProduct)
     if (!product?.requires_protein) {
-      toast.error('Elige completo, fuerte o porción')
+      toast.error('Elige completo, medio, fuerte o porción')
       return
     }
     bumpLine(product, protein.id, protein.name)
@@ -130,7 +130,7 @@ export function OrderComposer({
       </div>
       {proteins.length > 0 ? (
         <div className="mt-3">
-          <p className="mb-2 text-sm text-muted-foreground">Proteína (completo, fuerte y porción)</p>
+          <p className="mb-2 text-sm text-muted-foreground">Proteína (completo, medio, fuerte y porción)</p>
           <div className="flex flex-wrap gap-2">
             {proteins.map((protein) => {
               const remaining = leftover(protein.id)

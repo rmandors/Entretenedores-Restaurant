@@ -11,14 +11,14 @@ Zona horaria de negocio: `America/Guayaquil`. Dinero: `numeric(10,2)`.
 - `price_tariff`: `semana`, `fin_de_semana`
 - `movement_reason`: `inicial`, `pedido`, `ajuste`, `devolucion`
 - `discount_kind`: `monto`, `porcentaje`
-- `product_code`: `completo`, `fuerte`, `sopa`, `porcion`
+- `product_code`: `completo`, `fuerte`, `sopa`, `porcion`, `medio`
 
 ## Tablas
 
 | Tabla | Notas |
 |---|---|
 | `profiles` | `id` = `auth.users`. Rol y `active`. |
-| `products` | Completo, fuerte, sopa y porción. `requires_protein` en completo, fuerte y porción. |
+| `products` | Completo, medio, fuerte, sopa y porción. `requires_protein` en completo, medio, fuerte y porción. Medio: semana 2.50, fin de semana 2.75. |
 | `price_rules` | Único `(product_id, tariff)`. |
 | `settings` | Una fila (`id = 1`): recargo para llevar, umbrales cocina, stock bajo. |
 | `dining_tables` | Números 1–20. |
@@ -57,7 +57,7 @@ Inserts/updates de ventas, pedidos e inventario solo por RPC.
 - `confirm_order(table_id, items jsonb)` → `FOR UPDATE` del stock; rechaza si no alcanza. Las reservas lo invocan con consumo desactivado.
 - `void_order(id, reason)` → admin; devuelve stock.
 - `complete_order(id)` → mesero/admin; pendiente → completado.
-- `register_sale(items, payment, discount_*)` → recalcula precios en servidor.
+- `register_sale(items, payment, discount_*)` → recalcula precios en servidor. Porción y medio exigen proteína y descuentan stock; anular esa venta lo devuelve.
 - `void_sale(id, reason)` → admin.
 - `set_daily_inventory(protein_id, date, initial_qty)` / `adjust_inventory(...)`.
 - `get_kpis(from, to)` → métricas del módulo Indicadores.

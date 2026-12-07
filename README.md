@@ -8,7 +8,7 @@ El día de negocio y las tarifas se calculan en `America/Guayaquil`. Los montos 
 
 El flujo diario es corto y repetible: se cargan proteínas, se toman pedidos (mesa o para llevar), cocina los ve en tiempo real, y caja cobra por separado. Pedidos y ventas no se vinculan: un almuerzo puede pedirse sin cobrarse, o cobrarse sin pasar por cocina.
 
-Cuatro productos (`completo`, `fuerte`, `sopa`, `porcion`). Completo, fuerte y porción descuentan proteína; la sopa no. El recargo para llevar es por ítem, no por ticket. Hay tarifa de semana (lun–vie) y de fin de semana (sáb–dom). El precio de la porción empieza en $1.75 y se cambia en Configuración.
+Cinco productos (`completo`, `medio`, `fuerte`, `sopa`, `porcion`). Completo, medio, fuerte y porción descuentan proteína; la sopa no. El recargo para llevar es por ítem, no por ticket. Hay tarifa de semana (lun–vie) y de fin de semana (sáb–dom). Medio empieza en $2.50 entre semana y $2.75 el fin de semana; la porción en $1.75. Esos precios se cambian en Configuración.
 
 ## Lógica de negocio
 
