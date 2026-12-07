@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
 import { asNumber, errorMessage, formatDateTime, one, todayISO } from '@/lib/format.ts'
 import { movementLabels } from '@/lib/labels.ts'
+import { isOtrosProtein } from '@/lib/proteins.ts'
 import { fetchDailyInventory, fetchProteins, fetchSettings } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
 import { supabase } from '@/lib/supabase.ts'
@@ -99,7 +100,11 @@ export function InventoryPage() {
 
   const addProtein = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('proteins').insert({ name: name.trim(), sort_order: 99 })
+      const trimmed = name.trim()
+      const { error } = await supabase.from('proteins').insert({
+        name: trimmed,
+        sort_order: isOtrosProtein(trimmed) ? 10000 : 99,
+      })
       if (error) throw new Error(error.message)
     },
     onSuccess: () => {

@@ -55,6 +55,7 @@ Inserts/updates de ventas, pedidos e inventario solo por RPC.
 - `send_reservation(id, table_id)` → crea el pedido de cocina **sin** volver a descontar stock; la comanda lleva el nombre de la reserva.
 - `cancel_reservation(id)` → solo si sigue pendiente; devuelve el stock.
 - `confirm_order(table_id, items jsonb)` → `FOR UPDATE` del stock; rechaza si no alcanza. Las reservas lo invocan con consumo desactivado.
+- `update_order(id, items jsonb)` → mesero/admin; solo si el pedido sigue pendiente. Reemplaza las líneas y ajusta el stock por la diferencia. Si no alcanza, no cambia nada. Para quitar el pedido entero, `void_order`.
 - `void_order(id, reason)` → admin; devuelve stock.
 - `complete_order(id)` → mesero/admin; pendiente → completado.
 - `register_sale(items, payment, discount_*)` → recalcula precios en servidor. Porción y medio exigen proteína y descuentan stock; anular esa venta lo devuelve.

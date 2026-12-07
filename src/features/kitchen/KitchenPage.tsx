@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthProvider.tsx'
 import { EmptyState, PageHeader } from '@/components/feedback.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
+import { OrderEditDialog } from '@/features/orders/OrderEditDialog.tsx'
 import { asNumber, dayBounds, errorMessage, formatDateTime, formatElapsed, formatTime, one, todayISO } from '@/lib/format.ts'
 import { fetchSettings } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
@@ -33,6 +34,7 @@ export function KitchenPage() {
   const [now, setNow] = useState(0)
   const [history, setHistory] = useState(false)
   const [voiding, setVoiding] = useState<Order | null>(null)
+  const [editing, setEditing] = useState<Order | null>(null)
   const [reason, setReason] = useState('')
 
   const settingsQuery = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
@@ -159,11 +161,16 @@ export function KitchenPage() {
                 </ul>
                 {order.status === 'pendiente' ? (
                   <div className="mt-2 grid gap-1.5">
-                    <Button className="h-9 w-full" disabled={complete.isPending} onClick={() => complete.mutate(order.id)}>
+                    {profile?.role === 'mesero' || profile?.role === 'admin' ? (
+                      <Button variant="outline" className="h-12 w-full" onClick={() => setEditing(order)}>
+                        Editar
+                      </Button>
+                    ) : null}
+                    <Button className="h-12 w-full" disabled={complete.isPending} onClick={() => complete.mutate(order.id)}>
                       Completar
                     </Button>
                     {profile?.role === 'admin' ? (
-                      <Button variant="outline" className="h-8" onClick={() => setVoiding(order)}>Anular</Button>
+                      <Button variant="outline" className="h-12" onClick={() => setVoiding(order)}>Anular</Button>
                     ) : null}
                   </div>
                 ) : (
@@ -185,6 +192,7 @@ export function KitchenPage() {
           })}
         </div>
       )}
+      {editing ? <OrderEditDialog key={editing.id} order={editing} onClose={() => setEditing(null)} /> : null}
       {voiding ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5">

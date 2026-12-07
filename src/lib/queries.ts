@@ -1,4 +1,5 @@
 import { asNumber, todayISO } from '@/lib/format.ts'
+import { compareProteins } from '@/lib/proteins.ts'
 import { rpc } from '@/lib/rpc.ts'
 import { supabase } from '@/lib/supabase.ts'
 import type { DailyInventory, DiningTable, PriceRule, Product, Protein, Settings } from '@/lib/types.ts'
@@ -33,7 +34,7 @@ export async function fetchProteins(activeOnly = true) {
   if (activeOnly) query = query.eq('active', true)
   const { data, error } = await query
   if (error) throw new Error(error.message)
-  return (data ?? []) as Protein[]
+  return ((data ?? []) as Protein[]).sort(compareProteins)
 }
 
 export async function fetchTables() {

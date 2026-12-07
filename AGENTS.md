@@ -39,7 +39,7 @@ supabase/tests      pruebas SQL de stock
 - Precios y recargo para llevar viven en `price_rules` y `settings`. Nunca hardcodear tarifas.
 - Cada venta y cada pedido guarda snapshot de precio/nombre y `created_by`.
 - Nunca borrar ventas ni pedidos: anular con motivo, usuario y fecha.
-- El descuento de proteínas ocurre en `confirm_order` (transacción atómica) y al crear una reserva. Enviar la reserva a cocina no vuelve a descontar. Anular un pedido o cancelar una reserva pendiente devuelve stock.
+- El descuento de proteínas ocurre en `confirm_order` (transacción atómica) y al crear una reserva. Enviar la reserva a cocina no vuelve a descontar. `update_order` ajusta solo la diferencia de un pedido pendiente. Anular un pedido o cancelar una reserva pendiente devuelve stock.
 - Ventas y pedidos son independientes: no se vinculan.
 - "Para llevar" es por ítem. Mesa obligatoria salvo que todos los ítems sean para llevar.
 - El "día" de negocio y las tarifas (L–V vs S–D) se calculan en `America/Guayaquil`.
