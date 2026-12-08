@@ -58,7 +58,7 @@ Inserts/updates de ventas, pedidos e inventario solo por RPC.
 - `update_order(id, items jsonb)` → mesero/admin; solo si el pedido sigue pendiente. Reemplaza las líneas y ajusta el stock por la diferencia. Si no alcanza, no cambia nada. Para quitar el pedido entero, `void_order`.
 - `void_order(id, reason)` → admin; devuelve stock.
 - `complete_order(id)` → mesero/admin; pendiente → completado.
-- `register_sale(items, payment, discount_*)` → recalcula precios en servidor. Porción y medio exigen proteína y descuentan stock; anular esa venta lo devuelve.
+- `register_sale(items, payment, discount_*)` → recalcula precios en servidor. Solo la porción exige proteína y descuenta stock; anular esa venta lo devuelve. Medio se cobra sin proteína.
 - `void_sale(id, reason)` → admin.
 - `set_daily_inventory(protein_id, date, initial_qty)` / `adjust_inventory(...)`.
 - `get_kpis(from, to)` → métricas del módulo Indicadores.

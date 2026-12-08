@@ -36,7 +36,7 @@ type Line = {
 }
 
 function registerAsksProtein(code: Product['code']) {
-  return code === 'porcion' || code === 'medio'
+  return code === 'porcion'
 }
 
 const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
@@ -116,7 +116,7 @@ export function PosPage() {
   function onProtein(protein: Protein) {
     const product = productsQuery.data?.find((item) => item.id === draftProduct)
     if (!product || !registerAsksProtein(product.code)) {
-      toast.error('Elige medio o porción')
+      toast.error('Elige porción')
       return
     }
     bumpLine(product, protein.id, protein.name)
