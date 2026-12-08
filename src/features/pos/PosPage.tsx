@@ -11,9 +11,9 @@ import { Textarea } from '@/components/ui/textarea.tsx'
 import { asNumber, errorMessage, formatMoney, roundMoney, todayISO } from '@/lib/format.ts'
 import { paymentLabels } from '@/lib/labels.ts'
 import { applyDiscount, lineTotal, tariffForDate } from '@/lib/pricing.ts'
-import { fetchPriceRules, fetchProducts, fetchProteins, fetchSettings } from '@/lib/queries.ts'
+import { fetchPriceRules, fetchProducts, fetchSettings } from '@/lib/queries.ts'
 import { rpc } from '@/lib/rpc.ts'
-import type { DiscountKind, PaymentMethod, Product, Protein } from '@/lib/types.ts'
+import type { DiscountKind, PaymentMethod, Product } from '@/lib/types.ts'
 import { cn } from '@/lib/utils.ts'
 
 const saleSchema = z.object({
@@ -35,10 +35,6 @@ type Line = {
   proteinName: string | null
 }
 
-function registerAsksProtein(code: Product['code']) {
-  return code === 'porcion'
-}
-
 const payments: { method: PaymentMethod; icon: typeof Banknote }[] = [
   { method: 'efectivo', icon: Banknote },
   { method: 'transferencia', icon: ArrowRightLeft },
@@ -57,7 +53,6 @@ export function PosPage() {
   const [confirmed, setConfirmed] = useState<{ number: number; total: number } | null>(null)
 
   const productsQuery = useQuery({ queryKey: ['products'], queryFn: fetchProducts })
-  const proteinsQuery = useQuery({ queryKey: ['proteins'], queryFn: () => fetchProteins(true) })
   const pricesQuery = useQuery({ queryKey: ['price_rules'], queryFn: fetchPriceRules })
   const settingsQuery = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
 
@@ -82,7 +77,6 @@ export function PosPage() {
   const takeaway = priced.filter((line) => line.isTakeaway)
   const dineInQty = dineIn.reduce((sum, line) => sum + line.quantity, 0)
   const takeawayQty = takeaway.reduce((sum, line) => sum + line.quantity, 0)
-  const draft = productsQuery.data?.find((item) => item.id === draftProduct) ?? null
 
   function bumpLine(product: Product, proteinId: string | null, proteinName: string | null) {
     setConfirmed(null)
@@ -109,18 +103,7 @@ export function PosPage() {
 
   function onProduct(product: Product) {
     setDraftProduct(product.id)
-    if (registerAsksProtein(product.code)) return
     bumpLine(product, null, null)
-  }
-
-  function onProtein(protein: Protein) {
-    const product = productsQuery.data?.find((item) => item.id === draftProduct)
-    if (!product || !registerAsksProtein(product.code)) {
-      toast.error('Elige porción')
-      return
-    }
-    bumpLine(product, protein.id, protein.name)
-    setDraftProduct(null)
   }
 
   function changeQty(key: string, delta: number) {
@@ -212,18 +195,6 @@ export function PosPage() {
             </button>
           ))}
         </div>
-        {draft && registerAsksProtein(draft.code) ? (
-          <div className="mt-3">
-            <p className="mb-2 text-sm text-muted-foreground">Proteína de {draft.name.toLowerCase()}</p>
-            <div className="flex flex-wrap gap-2">
-              {(proteinsQuery.data ?? []).map((protein) => (
-                <Button key={protein.id} className="h-12" variant="outline" onClick={() => onProtein(protein)}>
-                  {protein.name}
-                </Button>
-              ))}
-            </div>
-          </div>
-        ) : null}
         {lines.length === 0 ? (
           <div className="mt-6">
             <EmptyState title="Sin productos" detail="Elige para servir o para llevar y toca un producto." />
